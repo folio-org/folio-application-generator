@@ -53,6 +53,11 @@ public class ApplicationDescriptorTemplate {
   private List<Dependency> dependencies;
 
   /**
+   * Marks an application whose tenant APIs must run first during entitlement. Defaults to false.
+   */
+  private Boolean coreEntitlement;
+
+  /**
    * Sets id field and returns {@link ApplicationDescriptorTemplate}.
    *
    * @return modified {@link ApplicationDescriptorTemplate} value
@@ -119,6 +124,16 @@ public class ApplicationDescriptorTemplate {
    */
   public ApplicationDescriptorTemplate dependencies(List<Dependency> dependencies) {
     this.dependencies = dependencies;
+    return this;
+  }
+
+  /**
+   * Sets coreEntitlement field and returns {@link ApplicationDescriptorTemplate}.
+   *
+   * @return modified {@link ApplicationDescriptorTemplate} value
+   */
+  public ApplicationDescriptorTemplate coreEntitlement(Boolean coreEntitlement) {
+    this.coreEntitlement = coreEntitlement;
     return this;
   }
 }

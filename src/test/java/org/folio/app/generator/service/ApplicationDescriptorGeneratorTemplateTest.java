@@ -77,7 +77,7 @@ class ApplicationDescriptorGeneratorTemplateTest {
     jsonProvider = new JsonProvider(log, jsonConverter, mavenProject);
 
     applicationDescriptorService = new ApplicationDescriptorService(
-      mavenProject, pluginConfig, moduleDescriptorService, moduleVersionService);
+      log, mavenProject, pluginConfig, moduleDescriptorService, moduleVersionService);
 
     generator = new ApplicationDescriptorGenerator(
       mavenProject, jsonProvider, applicationDescriptorService, dependencyValidator);

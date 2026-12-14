@@ -4,14 +4,20 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.folio.app.generator.model.types.ModuleType.BE;
 import static org.folio.app.generator.model.types.ModuleType.UI;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.contains;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.lenient;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
 import java.util.Map;
 import lombok.SneakyThrows;
+import org.apache.maven.plugin.logging.Log;
 import org.apache.maven.project.MavenProject;
 import org.folio.app.generator.model.ApplicationDescriptorTemplate;
 import org.folio.app.generator.model.ApplicationScope;
@@ -24,6 +30,9 @@ import org.folio.app.generator.utils.PluginConfig;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -32,6 +41,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 @ExtendWith(MockitoExtension.class)
 class ApplicationDescriptorServiceTest {
 
+  @Mock private Log log;
   @Mock private MavenProject mavenProject;
   @Mock private PluginConfig pluginConfig;
   @Mock private ModuleDescriptorService moduleDescriptorService;
@@ -79,6 +89,44 @@ class ApplicationDescriptorServiceTest {
     assertThat(result.getDependencies()).hasSize(1);
     assertThat(result.getModuleDescriptors()).isEmpty();
     assertThat(result.getUiModuleDescriptors()).isEmpty();
+  }
+
+  @ParameterizedTest
+  @NullSource
+  @ValueSource(booleans = {true, false})
+  @SneakyThrows
+  void create_positive_coreEntitlementPassedThrough(Boolean coreEntitlement) {
+    var template = new ApplicationDescriptorTemplate()
+      .name("test-app")
+      .version("1.0.0")
+      .coreEntitlement(coreEntitlement);
+
+    when(moduleDescriptorService.loadModules(any(), anyList()))
+      .thenReturn(new ModulesLoadResult(List.of(), List.of()));
+    when(pluginConfig.isModuleUrlsOnly()).thenReturn(true);
+
+    var result = service.create(template);
+
+    assertThat(result.getCoreEntitlement()).isEqualTo(coreEntitlement);
+  }
+
+  @ParameterizedTest
+  @ValueSource(booleans = {true, false})
+  @SneakyThrows
+  void create_positive_warnsWhenCoreModulePresentAndFlagNotTrue(boolean flag) {
+    var template = new ApplicationDescriptorTemplate()
+      .name("test-app")
+      .version("1.0.0")
+      .coreEntitlement(flag)
+      .modules(List.of(new Dependency("mod-scheduler", "1.0.0", null, null)));
+
+    when(moduleDescriptorService.loadModules(any(), anyList()))
+      .thenReturn(new ModulesLoadResult(List.of(), List.of()));
+    when(pluginConfig.isModuleUrlsOnly()).thenReturn(true);
+
+    service.create(template);
+
+    verify(log, flag ? never() : times(1)).warn(contains("coreEntitlement"));
   }
 
   @Test
