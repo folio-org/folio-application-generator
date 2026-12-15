@@ -1,5 +1,6 @@
 ## v1.5.1 (IN PROGRESS)
 * Remove references to usage regular keyword using tenant keyword for applications scope (EUREKA-938)
+* Pass through the `coreEntitlement` descriptor property from template to generated application descriptor (EUREKA-941)
 
 ## v1.5.0 (18.11.2026)
 * Add ECR artifact validation and skip flags for custom modules (APPDESCRIP-71)

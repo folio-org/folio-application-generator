@@ -8,6 +8,7 @@ import static org.folio.app.generator.utils.PluginUtils.emptyIfNull;
 
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.apache.maven.plugin.logging.Log;
 import org.apache.maven.project.MavenProject;
 import org.folio.app.generator.model.ApplicationDescriptor;
 import org.folio.app.generator.model.ApplicationDescriptorTemplate;
@@ -22,6 +23,9 @@ import org.springframework.stereotype.Service;
 @Service
 @RequiredArgsConstructor
 public class ApplicationDescriptorService {
+  private static final List<String> CORE_MODULES = List.of("mod-users-keycloak", "mod-roles-keycloak", "mod-scheduler");
+
+  private final Log log;
   private final MavenProject mavenProject;
   private final PluginConfig pluginParameters;
   private final ModuleDescriptorService moduleDescriptorService;
@@ -52,7 +56,10 @@ public class ApplicationDescriptorService {
       .scope(template.getScope())
       .modules(modulesLoadResult.artifacts())
       .uiModules(uiModulesLoadResult.artifacts())
-      .dependencies(stripPreRelease(template.getDependencies()));
+      .dependencies(stripPreRelease(template.getDependencies()))
+      .coreEntitlement(template.getCoreEntitlement());
+
+    warnIfCoreEntitlementMissing(template);
 
     if (pluginParameters.isModuleUrlsOnly()) {
       baseAppDescriptor
@@ -74,6 +81,19 @@ public class ApplicationDescriptorService {
 
   private boolean isModulesNotExist(ApplicationDescriptorTemplate template) {
     return emptyIfNull(template.getModules()).isEmpty() && emptyIfNull(template.getUiModules()).isEmpty();
+  }
+
+  private void warnIfCoreEntitlementMissing(ApplicationDescriptorTemplate template) {
+    if (Boolean.TRUE.equals(template.getCoreEntitlement())) {
+      return;
+    }
+    var present = emptyIfNull(template.getModules()).stream()
+      .map(Dependency::getName)
+      .filter(CORE_MODULES::contains)
+      .toList();
+    if (!present.isEmpty()) {
+      log.warn("Application contains " + present + " but 'coreEntitlement' is not set to true");
+    }
   }
 
   private List<Dependency> resolveConstraints(List<Dependency> dependencies, ModuleType type)

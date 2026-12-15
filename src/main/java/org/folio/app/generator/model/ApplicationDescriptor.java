@@ -66,6 +66,12 @@ public class ApplicationDescriptor {
   private List<Map<String, Object>> uiModuleDescriptors;
 
   /**
+   * Marks an application whose tenant APIs must run first during entitlement. Defaults to false.
+   */
+  @JsonInclude(JsonInclude.Include.NON_NULL)
+  private Boolean coreEntitlement;
+
+  /**
    * Sets id field and returns {@link ApplicationDescriptor}.
    *
    * @return modified {@link ApplicationDescriptor} value
@@ -162,6 +168,16 @@ public class ApplicationDescriptor {
    */
   public ApplicationDescriptor uiModuleDescriptors(List<Map<String, Object>> uiModuleDescriptors) {
     this.uiModuleDescriptors = uiModuleDescriptors;
+    return this;
+  }
+
+  /**
+   * Sets coreEntitlement field and returns {@link ApplicationDescriptor}.
+   *
+   * @return modified {@link ApplicationDescriptor} value
+   */
+  public ApplicationDescriptor coreEntitlement(Boolean coreEntitlement) {
+    this.coreEntitlement = coreEntitlement;
     return this;
   }
 }
